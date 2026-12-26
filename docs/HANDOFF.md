@@ -75,3 +75,11 @@ node tools/preview.mjs
 1. 目前為 **Beta 試作版**（`v001 · Beta`），`zh-TW` 與 `en` 為完整母語介面，其餘 16 語系 App 專屬字串暫為英文 fallback。
 2. 等待常駐窗口「**GH 發布員**」單線建倉、推送、啟用 Pages 與投遞 `directory-queue`。
 3. 後續若規劃轉正（移除 `Beta`），補齊 16 語系翻譯並執行 5 角色 Persona QA 與實機 iOS/Android 音訊驗收。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T18:10:39.700Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/polyrhythm-lab（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/polyrhythm-lab/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs polyrhythm-lab --sync --queue` 投遞至 `webApps` 待合批收錄。
