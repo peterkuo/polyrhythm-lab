@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Polyrhythm Lab — a pure, ad-free dual-track polyrhythm trainer with interactive circular visualization, custom per-beat accents, and ultra-low-latency audio.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Polyrhythm Lab">
+  <meta property="og:description" content="Practice any polyrhythm ratio (3:2, 4:3, 5:4 and beyond) with a live visual disc, custom accents, and ultra-low-latency offline Web Audio.">
+  <title>Polyrhythm Lab</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span data-text="fatalError">Something unexpected happened.</span>
+    <button id="fatalReset" type="button" data-text="fatalResetBtn">Reset &amp; Reload</button>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" class="brand-title">Polyrhythm Lab</strong>
+        <span class="meta-line" dir="ltr"><small id="version">v001 · Beta</small> <small class="author-tag">by TaiOne</small></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="presetsToggle" class="icon-btn" type="button" aria-label="Saved presets" aria-haspopup="dialog" title="Presets">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </button>
+        <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="disc-stage" aria-label="Polyrhythm visual disc">
+        <div class="disc-wrap">
+          <svg id="disc" viewBox="0 0 360 360" role="img" aria-label="Concentric dual-track polyrhythm disc">
+            <g id="discStatic"></g>
+            <g id="discChords"></g>
+            <g id="discSweep">
+              <line x1="180" y1="180" x2="180" y2="30" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+              <circle cx="180" cy="180" r="5" fill="currentColor"></circle>
+            </g>
+            <g id="discNodesB"></g>
+            <g id="discNodesA"></g>
+          </svg>
+          <div class="disc-center" dir="ltr">
+            <div id="ratioReadout" class="ratio-readout">3 : 2</div>
+            <div class="cycle-line">
+              <span id="cycleLabel" data-text="cycle">Cycle</span>
+              <span id="cycleCount" class="cycle-num">1</span>
+              <span id="muteCycleBadge" class="mute-badge" hidden data-text="silentBar">Muted</span>
+            </div>
+            <div id="bpmSubInfo" class="bpm-sub">B = 64.0 BPM</div>
+          </div>
+        </div>
+        <p class="disc-hint" data-text="discHint">Tap any dot to cycle accent: Strong → Normal → Soft → Mute</p>
+      </section>
+
+      <section class="controls-panel" aria-label="Rhythm controls">
+        <div class="preset-row" dir="ltr">
+          <button class="chip-btn" type="button" data-preset="3:2">3:2</button>
+          <button class="chip-btn" type="button" data-preset="4:3">4:3</button>
+          <button class="chip-btn" type="button" data-preset="5:4">5:4</button>
+          <button class="chip-btn" type="button" data-preset="5:3">5:3</button>
+          <button class="chip-btn" type="button" data-preset="7:4">7:4</button>
+          <button id="swapBtn" class="chip-btn swap-btn" type="button" aria-label="Swap ratio" title="Swap A and B">⇄</button>
+        </div>
+
+        <div class="tracks-group">
+          <article class="track-card track-a">
+            <div class="track-head">
+              <div class="track-title">
+                <span class="dot-badge dot-a" aria-hidden="true"></span>
+                <span data-text="trackA">Track A</span>
+                <span class="ring-tag" data-text="outerRing">Outer</span>
+              </div>
+              <div class="track-right">
+                <div class="stepper" dir="ltr">
+                  <button id="decA" class="step-btn" type="button" aria-label="Decrease Track A beats">−</button>
+                  <output id="countA" class="step-val">3</output>
+                  <button id="incA" class="step-btn" type="button" aria-label="Increase Track A beats">+</button>
+                </div>
+                <button id="muteA" class="mute-btn" type="button" aria-pressed="false" aria-label="Mute Track A">
+                  <svg class="icon-vol-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <svg class="icon-vol-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="stepsA" class="steps-strip" role="group" aria-label="Track A beat accents" dir="ltr"></div>
+          </article>
+
+          <article class="track-card track-b">
+            <div class="track-head">
+              <div class="track-title">
+                <span class="dot-badge dot-b" aria-hidden="true"></span>
+                <span data-text="trackB">Track B</span>
+                <span class="ring-tag" data-text="innerRing">Inner</span>
+              </div>
+              <div class="track-right">
+                <div class="stepper" dir="ltr">
+                  <button id="decB" class="step-btn" type="button" aria-label="Decrease Track B beats">−</button>
+                  <output id="countB" class="step-val">2</output>
+                  <button id="incB" class="step-btn" type="button" aria-label="Increase Track B beats">+</button>
+                </div>
+                <button id="muteB" class="mute-btn" type="button" aria-pressed="false" aria-label="Mute Track B">
+                  <svg class="icon-vol-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <svg class="icon-vol-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="stepsB" class="steps-strip" role="group" aria-label="Track B beat accents" dir="ltr"></div>
+          </article>
+        </div>
+
+        <div class="transport-card">
+          <div class="tempo-top">
+            <div class="tempo-stepper" dir="ltr">
+              <button id="bpmDec" class="step-btn" type="button" aria-label="Decrease BPM">−</button>
+              <div class="bpm-display">
+                <output id="bpmValue" class="bpm-num">96</output>
+                <span class="bpm-unit">BPM</span>
+              </div>
+              <button id="bpmInc" class="step-btn" type="button" aria-label="Increase BPM">+</button>
+            </div>
+            <button id="tapBtn" class="secondary-btn tap-btn" type="button" data-text="tap">Tap</button>
+          </div>
+
+          <input id="bpmSlider" class="slider bpm-slider" type="range" min="20" max="300" step="1" value="96" aria-label="Tempo BPM">
+
+          <div class="action-row">
+            <button id="playBtn" class="play-btn" type="button" aria-pressed="false">
+              <svg id="playIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <svg id="stopIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" hidden>
+                <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+              </svg>
+              <span id="playLabel" data-text="play">Play</span>
+            </button>
+            <button id="resetAccentsBtn" class="secondary-btn reset-btn" type="button" data-text="resetAccents">Reset accents</button>
+          </div>
+          <p id="trainerStatus" class="trainer-status" hidden></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-top-row">
+      <label class="lang-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="shareBtn" class="secondary-btn share-btn" type="button" data-text="shareSetup">Share setup</button>
+    </div>
+
+    <section class="pref-section" id="savedPresetsSection">
+      <h3 data-text="savedPresets">Saved Presets</h3>
+      <div class="save-preset-row">
+        <input id="presetNameInput" type="text" maxlength="40" placeholder="Pattern name" data-placeholder="presetPlaceholder" aria-label="Preset name">
+        <button id="savePresetBtn" class="secondary-btn" type="button" data-text="saveCurrent">Save</button>
+      </div>
+      <ul id="presetList" class="preset-list"></ul>
+      <div class="backup-row">
+        <button id="exportJsonBtn" class="secondary-btn" type="button" data-text="exportJson">Export JSON</button>
+        <button id="importJsonBtn" class="secondary-btn" type="button" data-text="importJson">Import JSON</button>
+        <input id="importJsonInput" type="file" accept="application/json,.json" hidden aria-label="Import backup JSON">
+      </div>
+    </section>
+
+    <section class="pref-section">
+      <h3 data-text="preferences">Sound &amp; Display</h3>
+      <div class="pref-grid">
+        <label class="pref-row">
+          <span data-text="soundA">Track A sound</span>
+          <select id="soundA">
+            <option value="woodblock" data-text="voiceWoodblock">Woodblock</option>
+            <option value="clave" data-text="voiceClave">Clave</option>
+            <option value="drum" data-text="voiceDrum">Low Drum</option>
+            <option value="chime" data-text="voiceChime">Soft Chime</option>
+            <option value="click" data-text="voiceClick">Click</option>
+          </select>
+        </label>
+        <label class="pref-row">
+          <span data-text="volA">Track A volume</span>
+          <input id="volA" class="slider" type="range" min="0" max="100" step="1" value="85">
+        </label>
+        <label class="pref-row">
+          <span data-text="soundB">Track B sound</span>
+          <select id="soundB">
+            <option value="woodblock" data-text="voiceWoodblock">Woodblock</option>
+            <option value="clave" data-text="voiceClave">Clave</option>
+            <option value="drum" data-text="voiceDrum">Low Drum</option>
+            <option value="chime" data-text="voiceChime">Soft Chime</option>
+            <option value="click" data-text="voiceClick">Click</option>
+          </select>
+        </label>
+        <label class="pref-row">
+          <span data-text="volB">Track B volume</span>
+          <input id="volB" class="slider" type="range" min="0" max="100" step="1" value="85">
+        </label>
+        <label class="pref-row">
+          <span data-text="bpmRef">BPM follows</span>
+          <select id="bpmRef">
+            <option value="A" data-text="refA">Track A pulse</option>
+            <option value="B" data-text="refB">Track B pulse</option>
+            <option value="cycle" data-text="refCycle">Full cycle (bar)</option>
+          </select>
+        </label>
+        <label class="pref-check">
+          <input id="showChords" type="checkbox" checked>
+          <span data-text="showChords">Show geometric polygon chords</span>
+        </label>
+        <label class="pref-check">
+          <input id="visualFlash" type="checkbox" checked>
+          <span data-text="visualFlash">Visual downbeat pulse</span>
+        </label>
+        <button id="testSoundBtn" class="secondary-btn" type="button" data-text="testSound">Preview both sounds</button>
+      </div>
+    </section>
+
+    <section class="pref-section">
+      <h3 data-text="trainerTitle">Practice Trainer</h3>
+      <div class="pref-grid">
+        <label class="pref-row">
+          <span data-text="rampEvery">Speed-up (+BPM / cycles)</span>
+          <select id="rampStep">
+            <option value="0" data-text="off">Off</option>
+            <option value="2">+2 BPM</option>
+            <option value="4">+4 BPM</option>
+            <option value="5">+5 BPM</option>
+          </select>
+        </label>
+        <label class="pref-row">
+          <span data-text="rampCycles">Every N cycles</span>
+          <input id="rampCycles" class="num-input" type="number" min="1" max="32" value="4">
+        </label>
+        <label class="pref-row">
+          <span data-text="muteTrainer">Gap click (play / silent cycles)</span>
+          <select id="mutePattern">
+            <option value="0:0" data-text="off">Off</option>
+            <option value="1:1">1 / 1</option>
+            <option value="3:1">3 / 1</option>
+            <option value="2:2">2 / 2</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <h3 data-text="quickGuide">Quick Guide</h3>
+      <p data-text="guideRhythm"></p>
+      <p data-text="guideAudio"></p>
+      <p data-text="guideShortcuts"></p>
+      <p data-text="guidePrivacy"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="polyrhythm-lab.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="directoryLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more TaiOne apps ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=polyrhythm-lab&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
