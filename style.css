@@ -44,6 +44,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -675,7 +676,7 @@ dialog {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
-  padding: 18px 18px 20px;
+  padding: 0 18px 20px;
   box-shadow: 0 20px 56px #181f1b30;
 }
 
@@ -684,11 +685,21 @@ dialog::backdrop {
 }
 
 .dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin: 0 -18px 12px;
+  padding: 16px 18px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#savedPresetsSection {
+  scroll-margin-top: 72px;
 }
 
 h2 { margin: 0; font-size: 1.25rem; }
@@ -977,6 +988,10 @@ pre {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.16s ease;
+}
+
+#toast:not(:popover-open):not(.show) {
+  display: none;
 }
 
 #toast:popover-open, #toast.show {

@@ -83,3 +83,7 @@ node tools/preview.mjs
 - **正式網址**：https://peterkuo.github.io/polyrhythm-lab/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs polyrhythm-lab --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 3 回補（v002）
+- 2026-12-27：補齊全域 `[hidden] { display: none !important; }`（R105/R143）與 `#toast:not(:popover-open):not(.show) { display: none; }`（R098/R154）；將 `#helpDialog` `.dialog-head` 改為 `position: sticky; top: 0;` 並加 `#savedPresetsSection { scroll-margin-top: 72px; }`，修復開啟預設捲動時關閉鈕被裁切於視窗外之問題（`y=-82`）；同步 `index.html` 至 `v002 · Beta`、重建 `offline.html` 並封存 `history/v001.html`。
+- 驗收：`tools/verify.mjs` 19/19 PASS、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。
